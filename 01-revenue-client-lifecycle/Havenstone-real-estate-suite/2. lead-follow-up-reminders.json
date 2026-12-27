@@ -1,0 +1,235 @@
+{
+  "name": "HavenStone Realty - Automated Lead Follow-up & Reminder System",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -448,
+        64
+      ],
+      "id": "dd23bd29-6a66-47af-bb56-690b325d55c1",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ed72e093-5e4b-469e-8a87-438551f2e727",
+              "leftValue": "={{ $json['Follow-up Status'] }}",
+              "rightValue": "FOLLOW-UP DUE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "3e2de63a-8a33-4465-bebd-e24a533fa689",
+              "leftValue": "={{ $json['Next-Follow Up Date'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e4273035-0b4e-4ea0-8309-a4a11f20138b",
+              "leftValue": "={{ $json['Next-Follow Up Date'] }}\n",
+              "rightValue": "={{ $now }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "before"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        128,
+        64
+      ],
+      "id": "da834d33-56d0-4a8c-ad35-ac461a370705",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_QUALIFIED_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "HavenStone Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_QUALIFIED_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_QUALIFIED_LEADS_SHEET_ID/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -224,
+        64
+      ],
+      "id": "6df915db-8b3b-4953-b499-0c5a30b16df2",
+      "name": "Havenstone Qualified Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_SALES_TEAM_EMAIL@example.com",
+        "subject": "HavenStone Realty Follow-up Reminder",
+        "message": "=<div style=\"font-family: Arial, sans-serif; color: #333; line-height: 1.7; max-width: 650px;\">\n\n  <h2 style=\"color: #17365D;\">HAVENSTONE REALTY</h2>\n\n  <p>Hello Sales Team,</p>\n\n  <p>This is an automated follow-up reminder from <strong>HavenStone Realty</strong>.</p>\n\n  <p>A customer is due for follow-up. Please review the information below and take the necessary action.</p>\n\n  <h3 style=\"color: #17365D;\">Customer Details</h3>\n  <p><strong>Full Name:</strong> {{ $json['Full Name'] }}</p>\n  <p><strong>Email:</strong> {{ $json.Email }}</p>\n  <p><strong>Phone:</strong> {{ $json['Phone '] }} </p>\n\n  <h3 style=\"color: #17365D;\">Property Requirements</h3>\n  <p><strong>Interest:</strong> {{ $json.Interest }}</p>\n  <p><strong>Property Type:</strong> {{ $json['Property Type'] }}</p>\n  <p><strong>Location:</strong> {{ $json.Location }}</p>\n  <p><strong>Budget:</strong> {{ $json['Budget '] }}</p>\n\n  <h3 style=\"color: #17365D;\">Follow-up Information</h3>\n  <p><strong>Follow-up Status:</strong> {{ $json['Follow-up Status'] }}</p>\n  <p><strong>Next Follow-up Date:</strong> {{ $json['Next-Follow Up Date'] }}</p>\n  <p><strong>Last Contacted Date:</strong> {{ $json['Last Contacted Date'] }}</p>\n  <p><strong>Follow-up Count:</strong> {{ $json['Follow-up Count'] }}</p>\n  <p><strong>Sales Notes:</strong> {{ $json['Sales Notes'] }}</p>\n\n  <p>Please contact the customer and update their follow-up information in the Google Sheet.</p>\n\n  <p>Regards,<br>\n  <strong>HavenStone Realty</strong><br>\n  <em>Connecting You to Better Properties.</em></p>\n\n</div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        48
+      ],
+      "id": "d86b9da1-9c80-4171-811d-6f2254fbd799",
+      "name": "Send a message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "PURPOSE: AUTOMATED FOLLOW-UP SCHEDULING & LEAD RETRIEVAL\n\nThe Schedule Trigger initiates the workflow automatically every day at 9:00 AM (Africa/Lagos timezone).\n\nThe Google Sheets nodes retrieve previously qualified leads from the Havenstone Realty lead database.\n\nLEAD CATEGORIES RETRIEVED:\n- HOT Leads\n- WARM and COLD Leads\nThe retrieved records contain customer contact information, property interests, qualification details and follow-up tracking information.\n\nOBJECTIVE: Automatically retrieve qualified leads for follow-up eligibility checks without requiring manual execution.",
+        "height": 448,
+        "width": 464,
+        "color": "#3D614B"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        -288
+      ],
+      "id": "89f948d4-26eb-4a68-a8a2-34d993eef833",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "PURPOSE: FOLLOW-UP ELIGIBILITY VALIDATION\n\nThis node determines whether a lead is due for a follow-up reminder.\n\nCONDITIONS (AND):\n1. Follow-up Status must not be CONVERTED.\n2. Follow-up Status must not be NOT INTERESTED.\n3. Next Follow-up Date must not be empty.\n4. Next Follow-up Date must be today or earlier than today.\nThe date comparison uses the Africa/Lagos timezone.\n\nTRUE OUTPUT: Leads that satisfy all conditions proceed to the automated reminder process.\n\nFALSE OUTPUT: Leads that do not meet the conditions are excluded from the reminder process.\n\nOBJECTIVE: Ensure reminders are sent only to eligible leads whose follow-up dates are due.",
+        "height": 544,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -384
+      ],
+      "id": "30ac7035-d07d-4e79-8d4a-d282bca6aedf",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "PURPOSE: AUTOMATED SALES REMINDERS & FOLLOW-UP TRACKING\n\nThis section handles reminder notifications and updates the lead database after the reminder is sent.\n\nTRUE OUTPUT ACTIONS:\n\n1. Send Follow-up Reminder (Gmail)\n\nSends an automated email notification to the relevant sales representative containing:\n- Customer Name\n- Email Address\n- Phone Number\n- Interest\n- Property Type\n- Location\n- Budget\n- Lead Temperature\n- Recommended Action\n\n2. Update Follow-up Reminder Date (Google Sheets)\n\nUpdates the corresponding lead record with the current reminder date.\n\nFIELD UPDATED:\n\n- Reminder Sent Date\n\nThis records when the automated reminder was sent without incorrectly changing the Last Contacted Date.\n\nOBJECTIVE: Ensure sales representatives are notified about due follow-ups while maintaining an accurate reminder history.",
+        "height": 672,
+        "width": 544,
+        "color": "#3D614B"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        352,
+        -528
+      ],
+      "id": "0f83f7c9-7777-4426-9f33-43e9dc5bebef",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Havenstone Qualified Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Havenstone Qualified Leads": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Lagos",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "YOUR_VERSION_ID",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}

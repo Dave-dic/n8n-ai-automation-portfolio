@@ -1,0 +1,910 @@
+{
+  "name": "HavenStone Lead Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_FORM_RESPONSES_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "HavenStone Realty- Property Enquiry and Lead Capture Form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_FORM_RESPONSES_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2119509964,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_FORM_RESPONSES_SHEET_ID/edit#gid=2119509964"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        32
+      ],
+      "id": "0f77b578-ea15-4973-92b5-3b7d6439d751",
+      "name": "Capture New Lead",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_TRIGGER_CREDENTIAL_ID",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb451a42-1c15-4045-b345-69efb416d5ca",
+              "name": "full_Name",
+              "value": "={{ $json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6d9014f7-dc67-470a-9f67-5db4bc0940c5",
+              "name": "email",
+              "value": "={{ $json['Email Address'] }}",
+              "type": "string"
+            },
+            {
+              "id": "217f406d-cfd1-4e30-bc28-3ca679b23684",
+              "name": "Phone",
+              "value": "={{ $json['Phone Number'] }}",
+              "type": "string"
+            },
+            {
+              "id": "9f7cd6ed-7bd7-4fe5-bf6e-90422057e3f2",
+              "name": "contact_method",
+              "value": "={{ $json['Preferred Contact Method'] }}",
+              "type": "string"
+            },
+            {
+              "id": "fb9b276d-b701-4941-b8e8-fa0a3f700d43",
+              "name": "interest",
+              "value": "={{ $json['What are you interested in?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "382335a7-6682-44ee-919d-f74e04aadb1a",
+              "name": "property_type",
+              "value": "={{ $json['Preferred property type'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a5123f2b-58ca-4d75-a970-b4b951ff4853",
+              "name": "location",
+              "value": "={{ $json['Preferred Property Location (Enter your preferred city, state, or neighbourhood).'] }}",
+              "type": "string"
+            },
+            {
+              "id": "94dbe66d-975a-4ec6-97f0-1ffc28badcbd",
+              "name": "budget",
+              "value": "={{ $json['What is your budget range?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "364428e1-91d9-458c-9238-baf55c0f5b1d",
+              "name": "decision_timeline",
+              "value": "={{ $json['When do you plan to make a decision?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "519c63cd-4323-4e8e-aec8-4566c8dc1d88",
+              "name": "additional_requirements",
+              "value": "={{ $json['Additional Requirements (Tell us about any specific features, amenities, property preferences, or other requirements you have).'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -768,
+        32
+      ],
+      "id": "7bac3de7-7095-4edd-aa5d-891ab9ac8901",
+      "name": "Lead Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "eddb1bfc-e67e-4e5d-919e-165f19365b81",
+              "leftValue": "={{ $json.full_Name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c96c100c-583b-4320-a7a7-10940d0e6754",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -480,
+        32
+      ],
+      "id": "9acd291e-0806-4e4a-99a9-9624321b6570",
+      "name": "Lead Info"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyse the following real estate lead and determine whether they are HOT, WARM or COLD.\n\nLead details:\n {{ $json.full_Name }}\n{{ $json.email }}\n{{ $json.Phone }}\n{{ $json.interest }}\n{{ $json.property_type }}\n{{ $json.location }}\n{{ $json.budget }}\n{{ $json.decision_timeline }}\n{{ $json.additional_requirements }}\n\nAssess their buying intent, urgency, budget, and readiness.\n\nReturn:\nLead temperature:\nQualification score:0-100\nReason for classification\nRecommended action\n\nDo not invent missing information\n\nFormatting instructions:\n- Do not use Markdown or asterisks (**).\n- Write in plain, professional business English.\n- Keep the reason for classification within 100 words.\n- Keep the recommended next action within 60 words.\n- Do not repeat the reason for classification in the recommended next action.\n- Keep each of the four output sections clearly separated.\n- Do not use numbered lists or bullet points.\n- If information is missing, state \"Not provided\".\n- Do not invent information.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -192,
+        16
+      ],
+      "id": "323110ef-8b5e-4ef3-a591-07e36a1ec657",
+      "name": "New AI Info"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const output = String($json.output || \"\");\n\nconst lead_temperature =\n  output.match(/Lead temperature\\s*:?\\s*(HOT|WARM|COLD)/i)?.[1]?.toUpperCase() || \"\";\n\nconst qualification_score =\n  output.match(/Qualification score\\s*:?\\s*(\\d+)/i)?.[1] || \"\";\n\nconst reason_for_qualification =\n  output.match(/Reason for (?:classification|qualification)\\s*:?\\s*([\\s\\S]*?)(?=Recommended (?:next )?action|$)/i)?.[1]?.trim() || \"\";\n\nconst recommended_action =\n  output.match(/Recommended (?:next )?action\\s*:?\\s*([\\s\\S]*)/i)?.[1]?.trim() || \"\";\n\nreturn {\n  json: {\n    ...$json,\n    lead_temperature,\n    qualification_score: qualification_score ? Number(qualification_score) : null,\n    reason_for_qualification,\n    recommended_action\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        32
+      ],
+      "id": "d851209e-fdd1-408a-8506-de5587d10b23",
+      "name": "Extracted Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e166a27b-cecd-4d03-a57b-47f360146ee0",
+              "leftValue": "={{ $json.lead_temperature }}",
+              "rightValue": "HOT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        528,
+        32
+      ],
+      "id": "88adbaf1-87cd-4f31-93c8-64c51be926cf",
+      "name": "Temperature Check"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_QUALIFIED_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "HavenStone Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_QUALIFIED_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_QUALIFIED_LEADS_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ $('Lead Data').item.json.full_Name }}",
+            "Email": "={{ $('Lead Data').item.json.email }}",
+            "Phone ": "={{ $('Lead Data').item.json.Phone }}",
+            "Interest": "={{ $('Lead Data').item.json.interest }}",
+            "Property Type": "={{ $('Lead Data').item.json.property_type }}",
+            "Location": "={{ $('Lead Data').item.json.location }}",
+            "Budget ": "={{ $('Lead Data').item.json.budget }}",
+            "Lead Temperature": "={{ $('Extracted Data').item.json.lead_temperature }}",
+            "Qualification Score": "={{ $('Extracted Data').item.json.qualification_score }}",
+            "Reason for Qualification": "={{ $('Extracted Data').item.json.reason_for_qualification }}",
+            "Recommended Action": "={{ $json.recommended_action }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone ",
+              "displayName": "Phone ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Interest",
+              "displayName": "Interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Property Type",
+              "displayName": "Property Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Budget ",
+              "displayName": "Budget ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Temperature",
+              "displayName": "Lead Temperature",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Qualification Score",
+              "displayName": "Qualification Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason for Qualification",
+              "displayName": "Reason for Qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recommended Action",
+              "displayName": "Recommended Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Follow-up Status",
+              "displayName": "Follow-up Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Next-Follow Up Date",
+              "displayName": "Next-Follow Up Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Contacted Date",
+              "displayName": "Last Contacted Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Follow-up Count",
+              "displayName": "Follow-up Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sales Notes",
+              "displayName": "Sales Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        64
+      ],
+      "id": "0ff3d685-72b8-4452-b078-9bd381990679",
+      "name": "Save Warm and Cold Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_QUALIFIED_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "HavenStone Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_QUALIFIED_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_QUALIFIED_LEADS_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ $('Lead Data').item.json.full_Name }}",
+            "Email": "={{ $('Lead Data').item.json.email }}",
+            "Phone ": "={{ $('Lead Data').item.json.Phone }}",
+            "Interest": "={{ $('Lead Data').item.json.interest }}",
+            "Property Type": "={{ $('Lead Data').item.json.property_type }}",
+            "Location": "={{ $('Lead Data').item.json.location }}",
+            "Budget ": "={{ $('Lead Data').item.json.budget }}",
+            "Lead Temperature": "={{ $json.lead_temperature }}",
+            "Qualification Score": "={{ $('Extracted Data').item.json.reason_for_qualification }}",
+            "Reason for Qualification": "={{ $json.reason_for_qualification }}",
+            "Recommended Action": "={{ $json.recommended_action }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone ",
+              "displayName": "Phone ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Interest",
+              "displayName": "Interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Property Type",
+              "displayName": "Property Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Budget ",
+              "displayName": "Budget ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Temperature",
+              "displayName": "Lead Temperature",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Qualification Score",
+              "displayName": "Qualification Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason for Qualification",
+              "displayName": "Reason for Qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recommended Action",
+              "displayName": "Recommended Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Follow-up Status",
+              "displayName": "Follow-up Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Next-Follow Up Date",
+              "displayName": "Next-Follow Up Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Contacted Date",
+              "displayName": "Last Contacted Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Follow-up Count",
+              "displayName": "Follow-up Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sales Notes",
+              "displayName": "Sales Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -112
+      ],
+      "id": "c9215aec-784a-48f0-80b3-fa7ea236d5f5",
+      "name": "Save Hot Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Capture New Lead').item.json['Email Address'] }}",
+        "subject": "HOT LEAD ALERT - HaavenStone Realty",
+        "message": "=\n<h2>NEW HOT LEAD RECEIVED!</h2>\n\n<p>HavenStone Realty has received a new high-priority property enquiry.</p>\n\n<h3>CUSTOMER DETAILS</h3>\n<p>Name: {{ $json['Full Name'] }}</p>\n<p>Email: {{ $json.Email }}</p>\n<p>Phone: {{ $json['Phone '] }}</p>\n\n<hr>\n\n<h3>PROPERTY REQUIREMENTS</h3>\n<p>Interest: {{ $json.Interest }}</p>\n<p>Property Type: {{ $json['Property Type'] }}</p>\n<p>Location: {{ $json.Location }}</p>\n<p>Budget: {{ $json['Budget '] }}</p>\n\n<hr>\n\n<h3>AI QUALIFICATION</h3>\n<p>Lead Temperature: HOT</p>\n<p>Qualification Score: {{ $json['Qualification Score'] }}</p>\n<p>Qualification Data: {{ $json['Reason for Qualification'] }}</p>\n<p>Recommended Action: {{ $json['Recommended Action'] }}</p>\n\n<hr>\n\n<p><strong>ACTION REQUIRED:</strong> Please contact this customer as soon as possible.</p>\n\n<p><strong>HavenStone Realty</strong><br>\nTurning Property Dreams Into Reality.</p>\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        -112
+      ],
+      "id": "1a69771c-afcf-4b2b-9b5f-d9e78cabcf74",
+      "name": "Send a message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        272
+      ],
+      "id": "fc70514b-f59d-43c5-9b6c-1031c9c61b9a",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "YOUR_GROQ_API_CREDENTIAL_ID",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "PURPOSE: LEAD CAPTURE\n\nThis is the entry point of the Havenstone lead generation workflow.\n-It receives new lead information through the lead capture form.\n\nInformation collected:\n- Full Name\n- Email Address\n- Phone Number\n- Interest\n- Property Type\n- Location\n- Budget\n\nOUTPUT: Raw lead information is passed to the Lead Data node for preparation and standardisation.",
+        "height": 512,
+        "width": 336,
+        "color": "#2D582C"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1184,
+        -400
+      ],
+      "id": "88b74402-0657-4995-9d57-04c4e6cf5596",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "PURPOSE: DATA PREPARATION\n\nThis node organises and standardises the information received from the lead capture form.\n\nFields prepared:\n- full_name\n- email\n- phone\n- interest\n- property_type\n- location\n- budget\n\nOUTPUT: Structured lead information is passed to the Lead Info node for validation.",
+        "height": 512,
+        "width": 256,
+        "color": "#3D516B"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        -400
+      ],
+      "id": "ec4b6384-419a-4906-94cf-70f14c630f2c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "PURPOSE: AI-POWERED LEAD CLASSIFICATION\n\nThe AI analyses the validated lead information and determines the likelihood of the lead becoming a customer.\n\nClassification categories:\n- HOT: High purchase intent and strong potential for conversion.\n- WARM: Moderate interest but may require additional engagement.\n- COLD: Low purchase intent or limited readiness to proceed.\nThe AI evaluates information such as:\n- Customer budget\n- Property interest\n- Property type\n- Location\n- Overall purchase intent\nOUTPUT: A lead temperature classification (HOT, WARM or COLD) is returned for further processing.",
+        "height": 560,
+        "width": 368,
+        "color": "#523A55"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        -448
+      ],
+      "id": "b82ee095-3b8b-45da-8150-73fadc469f2a",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "PURPOSE: LEAD INFORMATION VALIDATION\n\nThis node checks whether the essential lead information has been provided.\n\nValidation requirements:\n- Full Name must not be empty.\n- Email Address must not be empty.\n\nTRUE OUTPUT: Complete lead information is forwarded to the AI Lead Qualification node.\n\nFALSE OUTPUT: Incomplete lead information is excluded from AI qualification.\n\nOBJECTIVE: Prevent incomplete lead records from entering the qualification process.\n",
+        "height": 560,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -448
+      ],
+      "id": "94a97ffb-da98-4405-ac26-789b1e5d0aa6",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "PURPOSE: STRUCTURED QUALIFICATION DATA EXTRACTION\n\nThis node processes the AI's response and extracts the qualification information into individual, structured fields.\n\nFields generated:\n- lead_temperature\n- qualification_score\n- reason_for_qualification\n- recommended_action\n\nFIELD DESCRIPTIONS:\n1. Lead Temperature: The classification assigned by the AI (HOT, WARM or COLD).\n2. Qualification Score: A numerical representation of the lead's conversion potential.\n3. Reason for Qualification: Explains why the lead received its particular classification.\n4. Recommended Action: Suggests the next appropriate step for engaging the lead.\nOUTPUT: Structured qualification data is passed to the Temperature Check node.",
+        "height": 560,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -448
+      ],
+      "id": "6c25f090-65ad-4780-91ea-7d2198db5ab2",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "PURPOSE: HOT LEAD PRIORITISATION & NOTIFICATION\n\nThis section evaluates the lead's qualification temperature and determines the appropriate next action.\n\nTEMPERATURE CHECK (IF NODE)\n\nChecks whether lead_temperature equals HOT.\n\nTRUE OUTPUT \u2013 HOT LEADS:\n1. Save Hot Leads: Stores the lead's personal information, contact details, qualification score, reason for qualification and recommended action in Google Docs.\n2. Send Email: Sends an automated email notification containing the qualified lead's details to the relevant sales representative.\nFALSE OUTPUT \u2013 WARM/COLD LEADS:\n\nNo hot-lead document or email notification is triggered.\n\nOBJECTIVE: Ensure high-potential leads are prioritised, documented and communicated to the sales team for prompt follow-up.",
+        "height": 688,
+        "width": 624,
+        "color": "#2D582C"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        496,
+        -480
+      ],
+      "id": "e0c4a8d1-f56f-4df0-a2e4-8c0e89dccc0c",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Capture New Lead": {
+      "main": [
+        [
+          {
+            "node": "Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Lead Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Info": {
+      "main": [
+        [
+          {
+            "node": "New AI Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New AI Info": {
+      "main": [
+        [
+          {
+            "node": "Extracted Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extracted Data": {
+      "main": [
+        [
+          {
+            "node": "Temperature Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Temperature Check": {
+      "main": [
+        [
+          {
+            "node": "Save Hot Leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Warm and Cold Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Hot Leads": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "New AI Info",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "YOUR_VERSION_ID",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}
