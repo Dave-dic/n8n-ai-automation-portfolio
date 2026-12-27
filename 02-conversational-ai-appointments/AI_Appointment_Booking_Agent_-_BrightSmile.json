@@ -1,0 +1,2167 @@
+{
+  "name": "AI Appointment Booking Agent - BrightSmile",
+  "nodes": [
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"BrightSmile patient registration webhook is working.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1168,
+        -736
+      ],
+      "id": "89fbcaf2-8fb0-4683-a73c-aa47a580017f",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "29193566-eff2-499d-be14-0d1cca809b22",
+              "name": "full_name",
+              "value": "={{ $json.body.full_name }}",
+              "type": "string"
+            },
+            {
+              "id": "e23173b2-a884-41a0-8c86-d94b2d2c0430",
+              "name": "phone",
+              "value": "={{ $json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "7ce676f3-10a5-45ca-a429-407b044cc1bd",
+              "name": "body.email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -944,
+        -736
+      ],
+      "id": "42cec760-a99a-43c1-b1a7-54d46f7bb58b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  {\n    success: true,\n    message: \"Patient registered successfully.\",\n    patient: {\n      full_name: $json.full_name,\n      patient_id: $json.patient_id,\n      email: $json.email,\n      phone: $json.phone\n    }\n  }\n}}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        336,
+        -896
+      ],
+      "id": "4536fc5a-422e-4366-87ec-00a06cdfe1b5",
+      "name": "Respond to Eleven Labs"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e6553ac2-0aad-4f37-8b1a-8c970f401a18",
+              "leftValue": "={{ $json.full_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8d013878-b4a3-48ad-b0cf-35a6630c48ef",
+              "leftValue": "={{ $json.phone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "17572b64-21e2-467f-a396-9d080fec3ccb",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -720,
+        -736
+      ],
+      "id": "fe179151-ac27-41af-813d-6f75593542f1",
+      "name": "If details are complete or not"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Registration failed. Full name, phone number and email are required.\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -480,
+        -576
+      ],
+      "id": "8841d11a-710e-46d0-bbb9-9051c63b7729",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff986639-33cc-4f2a-bf76-2f0f2c17e004",
+              "name": "patient_id",
+              "value": "={{ $json.body.patient_id }}",
+              "type": "string"
+            },
+            {
+              "id": "e8d3079e-b41b-4fe2-9267-b46e0278aaab",
+              "name": "appointment_date",
+              "value": "={{ $json.body.appointment_date }}",
+              "type": "string"
+            },
+            {
+              "id": "a0dcfb65-880f-44f9-befe-f50cd6a80511",
+              "name": "appointment_time",
+              "value": "={{ $json.body.appointment_time }}",
+              "type": "string"
+            },
+            {
+              "id": "4106bba6-85ce-456a-9de6-8743039e85de",
+              "name": "service",
+              "value": "={{ $json.body.service }}",
+              "type": "string"
+            },
+            {
+              "id": "d3fbe2ab-9ca2-46d5-b6f3-1e407f2e80c7",
+              "name": "duration",
+              "value": "={{ $json.body.duration }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1344,
+        -288
+      ],
+      "id": "9e179735-ae11-4360-949b-ddd84e36dcae",
+      "name": "Prepare Availability Details"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "BrightSmile Dental Clinic."
+        },
+        "timeMin": "={{ DateTime.fromISO($json.appointment_date, {zone: 'Africa/Lagos'}).startOf('day').toISO() }}",
+        "timeMax": "={{ DateTime.fromISO($json.appointment_date, {zone: 'Africa/Lagos'}).endOf('day').toISO() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -1120,
+        -288
+      ],
+      "id": "48fa99c4-de3d-46db-95b9-0a3f92600395",
+      "name": "Get many events",
+      "alwaysOutputData": true,
+      "executeOnce": false,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "29c31fb4-f205-4467-b34d-141108545d58",
+              "leftValue": "={{ $json.available }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -736,
+        -288
+      ],
+      "id": "a0639a9f-dcc7-429d-b824-725926b097d3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('Prepare Availability Details').first().json;\n\nconst start = DateTime.fromISO(\n  `${input.appointment_date}T${input.appointment_time}`,\n  { zone: 'Africa/Lagos' }\n);\n\nconst end = start.plus({ minutes: Number(input.duration) });\n\nconst events = $input.all()\n  .map(item => item.json)\n  .filter(event => event.id && event.start && event.end);\n\nconst available = events.every(event => {\n  const eventStart = DateTime.fromISO(\n    event.start.dateTime || event.start.date,\n    { zone: 'Africa/Lagos' }\n  );\n\n  const eventEnd = DateTime.fromISO(\n    event.end.dateTime || event.end.date,\n    { zone: 'Africa/Lagos' }\n  );\n\n  return end <= eventStart || start >= eventEnd;\n});\n\nreturn [{\n  json: {\n    patient_id: input.patient_id,\n    appointment_date: input.appointment_date,\n    appointment_time: input.appointment_time,\n    service: input.service,\n    duration: input.duration,\n    available\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        -288
+      ],
+      "id": "f935b939-ae5b-47fc-863c-3a082db434af",
+      "name": "Check Slot Availability"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"available\": true,\n  \"message\": \"The requested appointment slot is available.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -496,
+        -384
+      ],
+      "id": "6633b4a1-9aa1-4c83-890e-cc022df0d056",
+      "name": "Slot Available"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"available\": false,\n  \"message\": \"The requested appointment slot is unavailable. Please suggest another time.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -512,
+        -192
+      ],
+      "id": "68b107aa-d8c0-489b-b9ab-ba3f588ede82",
+      "name": "Slot Unavailable"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "858e6f82-92b5-437b-8c5f-6d11013e8ef8",
+              "name": "patient_id",
+              "value": "={{ $json.body.patient_id }}",
+              "type": "string"
+            },
+            {
+              "id": "031f6244-cd89-4e79-a491-302b69d6b074",
+              "name": "service",
+              "value": "={{ $json.body.service }}",
+              "type": "string"
+            },
+            {
+              "id": "1ebcfb24-d52c-4ce3-b498-1db929d36745",
+              "name": "appointment_date",
+              "value": "={{ $json.body.appointment_date }}",
+              "type": "string"
+            },
+            {
+              "id": "339843fd-00ff-4924-a34b-6fc06a660231",
+              "name": "appointment_time",
+              "value": "={{ $json.body.appointment_time }}",
+              "type": "string"
+            },
+            {
+              "id": "83519464-4968-4c89-8220-3631f72f6019",
+              "name": "duration",
+              "value": "={{ $json.body.duration }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1248,
+        48
+      ],
+      "id": "d6056194-cfaf-4c6d-882f-06e8b036d2e7",
+      "name": "Prepare Booking Details"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "dental_patients",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "patient_id",
+              "keyValue": "={{ $json.patient_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -1024,
+        48
+      ],
+      "id": "0d9fc176-27fd-4d9f-835f-a25b6ee37b6b",
+      "name": "Verify Patient",
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "BrightSmile Dental Clinic."
+        },
+        "timeMin": "={{ DateTime.fromISO($('Prepare Booking Details').first().json.appointment_date, {zone: 'Africa/Lagos'}).startOf('day').toISO() }}",
+        "timeMax": "={{ DateTime.fromISO($('Prepare Booking Details').first().json.appointment_date, {zone: 'Africa/Lagos'}).endOf('day').toISO() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -784,
+        48
+      ],
+      "id": "c74641da-c23d-4b15-9f75-2a9a5fc5b0ea",
+      "name": "Check booking slot",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('Prepare Booking Details').first().json;\n\nconst start = DateTime.fromISO(\n  `${input.appointment_date}T${input.appointment_time}`,\n  { zone: 'Africa/Lagos' }\n);\n\nconst end = start.plus({ minutes: Number(input.duration) });\n\nconst events = $input.all()\n  .map(item => item.json)\n  .filter(event => event.id && event.start && event.end);\n\nconst available = events.every(event => {\n  const eventStart = DateTime.fromISO(\n    event.start.dateTime || event.start.date,\n    { zone: 'Africa/Lagos' }\n  );\n\n  const eventEnd = DateTime.fromISO(\n    event.end.dateTime || event.end.date,\n    { zone: 'Africa/Lagos' }\n  );\n\n  return end <= eventStart || start >= eventEnd;\n});\n\nreturn [{\n  json: {\n    ...input,\n    available,\n    appointment_end_time: end.toFormat('HH:mm')\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        48
+      ],
+      "id": "46b319cb-aa34-419f-9447-f9383a3d0202",
+      "name": "Validate Booking Availability"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "04e960b7-655c-49bf-8d7c-462ef2bdf1d6",
+              "leftValue": true,
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ef39988b-220c-4ac3-b4bd-9a206f7a4b83",
+              "leftValue": "={{ $json.available }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -336,
+        48
+      ],
+      "id": "ec4f6d91-60c9-4ccb-bbab-ddcdeb7ccb6d",
+      "name": "Is booking slot available?"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -112,
+        144
+      ],
+      "id": "2f467f72-0911-4e08-b81b-2902cc29f4ca",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "tableId": "dental_appointments",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "appointment_id",
+              "fieldValue": "={{ 'APT-' + $now.toMillis() }}"
+            },
+            {
+              "fieldId": "patient_id",
+              "fieldValue": "={{ $('Prepare Booking Details').first().json.patient_id }}"
+            },
+            {
+              "fieldId": "service",
+              "fieldValue": "={{ $('Prepare Booking Details').first().json.service }}"
+            },
+            {
+              "fieldId": "start_time",
+              "fieldValue": "={{ $('Prepare Booking Details').first().json.appointment_time }}"
+            },
+            {
+              "fieldId": "end_time",
+              "fieldValue": "={{ $('Validate Booking Availability').first().json.appointment_end_time }}"
+            },
+            {
+              "fieldId": "duration_minutes",
+              "fieldValue": "={{ $('Prepare Booking Details').first().json.duration }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "confirmed"
+            },
+            {
+              "fieldId": "calendar_event_id",
+              "fieldValue": "={{ $json.id }}"
+            },
+            {
+              "fieldId": "appointment_date",
+              "fieldValue": "={{ $('Prepare Booking Details').item.json.appointment_date }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -48
+      ],
+      "id": "e4ca530c-c14a-4923-96b5-ab687d379653",
+      "name": "Save appointment record",
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Verify Patient').first().json.email }}",
+        "subject": "BrightSmile – Appointment Confirmation",
+        "message": "=Hello,\n\nYour dental appointment has been successfully booked.\n\nService: {{ $('Prepare Booking Details').first().json.service }}\nDate: {{ $('Prepare Booking Details').first().json.appointment_date }}\nTime: {{ $('Prepare Booking Details').first().json.appointment_time }}\nPatient ID: {{ $('Prepare Booking Details').first().json.patient_id }}\n\nThank you for choosing BrightSmile Dental Clinic.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        -48
+      ],
+      "id": "61823789-5af5-4d5a-a464-71916fc53632",
+      "name": "Send Booking Confirmation",
+      "webhookId": "YOUR_WEBHOOK_ID_1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "BrightSmile Dental Clinic."
+        },
+        "start": "={{ $json.appointment_date }}T{{ $json.appointment_time }}:00",
+        "end": "={{ $json.appointment_date }}T{{ $json.appointment_end_time }}:00",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        -48
+      ],
+      "id": "951af35c-979c-4c52-a106-74585fffcb1a",
+      "name": "Create Dental Appointment",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85f91b45-1b3e-4a40-b1c3-b2b58acc94be",
+              "name": "patient_id",
+              "value": "={{ $json.body.patient_id }}",
+              "type": "string"
+            },
+            {
+              "id": "5388e278-28e3-4ae9-acc0-d5d5c55c752a",
+              "name": "appointment_id",
+              "value": "={{ $json.bosy.appointment_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1200,
+        256
+      ],
+      "id": "7126ac21-4105-45e1-bce9-c4f9c33b16dd",
+      "name": "Prepare Appointment Search"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "dental_appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "patient_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.patient_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        256
+      ],
+      "id": "eb165d91-c8d9-431e-a424-b886a229bd91",
+      "name": "Find Patient Appointments",
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Here are your appointment details.\",\n  \"appointments\": \"{{ JSON.stringify($json) }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -752,
+        256
+      ],
+      "id": "7c52a6d1-3bee-4fac-b804-f94de9987c04",
+      "name": "Respond – Appointment Found."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Appointment booked successfully.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        -48
+      ],
+      "id": "4b66c949-2057-4b97-8ebe-f318ea3dd383",
+      "name": "Respond – Booking Confirmed."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2653763-0258-441d-90bc-53054b497c50",
+              "name": "patient_id",
+              "value": "={{ $json.body.patient_id }}",
+              "type": "string"
+            },
+            {
+              "id": "57a2a3ca-2f7f-4790-88e1-b865c6b8508a",
+              "name": "appointment_id",
+              "value": "={{ $json.body.appointment_id }}",
+              "type": "string"
+            },
+            {
+              "id": "77f1baaa-3f7b-484f-8922-c2a39359ea21",
+              "name": "new_date",
+              "value": "={{ $json.body.new_date }}",
+              "type": "string"
+            },
+            {
+              "id": "fb674bcf-8a68-4a93-8aa5-c71efcf6fdc5",
+              "name": "new_time",
+              "value": "={{ $json.body.new_time }}",
+              "type": "string"
+            },
+            {
+              "id": "eb91edee-cd06-44ef-8229-b1383d2bc823",
+              "name": "new_date",
+              "value": "={{ $json.body.new_date }}",
+              "type": "string"
+            },
+            {
+              "id": "cdd9bdc7-7f7c-4dd4-942d-a540e247e853",
+              "name": "new_time",
+              "value": "={{ $json.body.new_time }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1216,
+        624
+      ],
+      "id": "7444c0fe-56c5-454c-8065-268c206e1bd5",
+      "name": "Prepare Reschedule Details"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "dental_appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "patient_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.patient_id }}"
+            },
+            {
+              "keyName": "appointment_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.appointment_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -992,
+        624
+      ],
+      "id": "2df36778-0e03-47db-801a-c74ebb52375e",
+      "name": "Find Appointment to Reschedule",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2cb37c1c-d23e-4586-9346-95d12b39dbe4",
+              "leftValue": "={{ $json.appointment_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -816,
+        624
+      ],
+      "id": "d4360619-f76a-421b-9776-9d082ccc3572",
+      "name": "Appointment Found?"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "BrightSmile Dental Clinic."
+        },
+        "timeMin": "={{ DateTime.fromISO($('Prepare Reschedule Details').first().json.new_date, {zone: 'Africa/Lagos'}).startOf('day').toISO() }}",
+        "timeMax": "={{ DateTime.fromISO($('Prepare Reschedule Details').first().json.new_date, {zone: 'Africa/Lagos'}).endOf('day').toISO() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        528
+      ],
+      "id": "8cd8466f-fd0c-4b16-872c-515df00b2eea",
+      "name": "Check New Appointment Slot",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst request = $('Prepare Reschedule Details').first().json;\nconst appointment = $('Find Appointment to Reschedule').first().json;\n\nconst duration = Number(appointment.duration_minutes);\n\nif (!request.new_date || !request.new_time) {\n  throw new Error(\n    `Missing reschedule date or time. Received date: ${request.new_date}, time: ${request.new_time}`\n  );\n}\n\nif (!Number.isFinite(duration) || duration <= 0) {\n  throw new Error(`Invalid appointment duration: ${appointment.duration_minutes}`);\n}\n\nconst start = new Date(\n  `${request.new_date}T${request.new_time}:00+01:00`\n);\n\nif (Number.isNaN(start.getTime())) {\n  throw new Error(\n    `Invalid appointment date/time: ${request.new_date} ${request.new_time}`\n  );\n}\n\nconst end = new Date(start.getTime() + duration * 60000);\n\nconst events = $input.all()\n  .map(item => item.json)\n  .filter(event => event.id && event.start && event.end)\n  .filter(event => event.id !== appointment.calendar_event_id);\n\nconst available = events.every(event => {\n  const eventStart = new Date(\n    event.start.dateTime || event.start.date\n  );\n\n  const eventEnd = new Date(\n    event.end.dateTime || event.end.date\n  );\n\n  return end <= eventStart || start >= eventEnd;\n});\n\nreturn [{\n  json: {\n    ...request,\n    calendar_event_id: appointment.calendar_event_id,\n    duration_minutes: duration,\n    new_end_time: end.toISOString(),\n    available\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        528
+      ],
+      "id": "3b03e7d8-ac02-4887-afd0-0f783382b32c",
+      "name": "Validate New Appointment Slot"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ac4471ad-d91f-4f4f-96fb-fab871fca479",
+              "leftValue": "={{ $json.available }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -144,
+        528
+      ],
+      "id": "f8ca55c8-80bb-45cd-b907-45b804cd7a8e",
+      "name": "Is New Slot Available?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"The requested time is unavailable. Please choose another time.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        624
+      ],
+      "id": "12646a2c-84ca-4b71-8f22-9b9ecd883edd",
+      "name": "Respond – New Slot Unavailable"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Appointment not found. Please verify your appointment ID.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -592,
+        720
+      ],
+      "id": "47bf809a-abee-491c-8e2e-59707f06ca03",
+      "name": "Appointment Not Found"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "BrightSmile Dental Clinic."
+        },
+        "eventId": "={{ $json.calendar_event_id }}",
+        "updateFields": {
+          "end": "={{ $('Validate New Appointment Slot').first().json.new_end_time }}",
+          "start": "={{ $('Prepare Reschedule Details').first().json.new_date + 'T' + $('Prepare Reschedule Details').first().json.new_time + ':00+01:00' }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        432
+      ],
+      "id": "035a9e64-47fe-4767-884f-80ecaad877ed",
+      "name": "Update Dental Appointment",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "dental_appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "appointment_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Find Appointment to Reschedule').first().json.appointment_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "appointment_date",
+              "fieldValue": "={{ $('Prepare Reschedule Details').first().json.new_date }}"
+            },
+            {
+              "fieldId": "start_time",
+              "fieldValue": "={{ $('Prepare Reschedule Details').first().json.new_time }}"
+            },
+            {
+              "fieldId": "end_time",
+              "fieldValue": "={{ DateTime.fromISO($('Validate New Appointment Slot').first().json.new_end_time).toFormat('HH:mm:ss') }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "confirmed"
+            },
+            {
+              "fieldId": "updated_at",
+              "fieldValue": "={{ $now.toISO() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        304,
+        432
+      ],
+      "id": "eb303081-0ef0-4f77-98ee-7a1ad58172e6",
+      "name": "Update Appointment Record",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Your appointment has been successfully rescheduled.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        752,
+        432
+      ],
+      "id": "c5bbdc31-7379-4c28-bde2-190a6f8fe97f",
+      "name": "Respond – Reschedule Confirmed."
+    },
+    {
+      "parameters": {
+        "sendTo": "={ $('Verify Patient').first().json.email }}",
+        "subject": "BrightSmile – Appointment Rescheduled",
+        "message": "=Hello,\n\nYour dental appointment has been successfully rescheduled.\n\nNew appointment details:\n\nAppointment ID: {{ $('Prepare Reschedule Details').first().json.appointment_id }}\nNew Date: {{ $('Prepare Reschedule Details').first().json.new_date }}\nNew Time: {{ $('Prepare Reschedule Details').first().json.new_time }}\n\nThank you for choosing BrightSmile Dental Clinic.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        432
+      ],
+      "id": "77284158-53f7-41c7-b1d0-7f1300c32c3a",
+      "name": "Send Reschedule Confirmation",
+      "webhookId": "YOUR_WEBHOOK_ID_2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85f91b45-1b3e-4a40-b1c3-b2b58acc94be",
+              "name": "patient_id",
+              "value": "={{ $json.body.patient_id }}",
+              "type": "string"
+            },
+            {
+              "id": "5388e278-28e3-4ae9-acc0-d5d5c55c752a",
+              "name": "appointment_id",
+              "value": "={{ $json.bosy.appointment_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1264,
+        928
+      ],
+      "id": "aaf5e4eb-0700-4c3e-b7a9-74da5706f360",
+      "name": "Prepare Cancellation Details"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "dental_appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "patient_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.patient_id }}"
+            },
+            {
+              "keyName": "appointment_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.appointment_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        928
+      ],
+      "id": "15a79599-8dca-4f50-937b-a28fd7786d74",
+      "name": "Prepare Cancellation Details1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2cb37c1c-d23e-4586-9346-95d12b39dbe4",
+              "leftValue": "={{ $json.appointment_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -864,
+        928
+      ],
+      "id": "bf165a7a-ff75-4b4d-9009-c5970a8e7722",
+      "name": "Find Appointment to Cancel"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Appointment not found. Please verify your appointment ID.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -528,
+        1072
+      ],
+      "id": "acc99cce-3794-4ac4-9cf3-35f8f408cc47",
+      "name": "Respond – Appointment Not Found"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "BrightSmile Dental Clinic."
+        },
+        "eventId": "={{ $json.calendar_event_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -528,
+        880
+      ],
+      "id": "d9eafb0d-ee59-4680-b15b-1d0484a1a78e",
+      "name": "Delete Dental Appointment",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "dental_appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "appointment_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Prepare Cancellation Details').first().json.appointment_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "cancelled"
+            },
+            {
+              "fieldId": "updated_at",
+              "fieldValue": "={{ $now.toISO() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        880
+      ],
+      "id": "6a2dcdea-e105-45a6-bfcf-65394ebbaf87",
+      "name": "Mark Appointment as Cancelled",
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "dental_patients",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "patient_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Prepare Cancellation Details').first().json.patient_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        880
+      ],
+      "id": "4dfe4695-cfe8-45c9-8eda-fc93c9f9a3a8",
+      "name": "Get Patient Email.",
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "BrightSmile – Appointment Cancellation Confirmation",
+        "message": "=Hello,\n\nYour dental appointment has been successfully cancelled.\n\nAppointment ID: {{ $('Prepare Cancellation Details').first().json.appointment_id }}\n\nIf you would like to book another appointment, please contact BrightSmile Dental Clinic.\n\nThank you,\nBrightSmile Dental Clinic",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        880
+      ],
+      "id": "b9cd1ee9-4c2f-47f0-a8d8-f58310b97f36",
+      "name": "Send Reschedule Confirmation1",
+      "webhookId": "YOUR_WEBHOOK_ID_2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Your appointment has been successfully cancelled.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        288,
+        880
+      ],
+      "id": "1877db39-94b8-4335-af73-3b357ae1ee8d",
+      "name": "Cancellation Confirmed"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "brightsmile/register-patient",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -1392,
+        -736
+      ],
+      "id": "30082ab8-7f6d-40d4-91b1-ffd24a43c239",
+      "name": "Check Availability",
+      "webhookId": "YOUR_WEBHOOK_ID_3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "brightsmile/appointment-actions.",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -1920,
+        16
+      ],
+      "id": "191cfa25-a7c2-4a5a-8ecb-96c6120dd84d",
+      "name": "Appointment Actions Webhook",
+      "webhookId": "YOUR_WEBHOOK_ID_4"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "be6b0c9f-670e-4a41-9f1c-a4ff0323efb8",
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "check_availability",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "36dd6fa6-e59e-4258-9a3f-3249eead2beb",
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "book_appointment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "611c48f8-cf06-4b22-b123-964c21d02d31",
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "find_appointment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "13694d28-e6a7-4683-b2cd-3f8b6a7891e5",
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "reschedule_appointment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "25cf35e0-eb68-426b-8052-ce6a2a545a03",
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "cancel_appointment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -1504,
+        336
+      ],
+      "id": "5ef85f7c-6397-4cc8-aa35-bab3fa5a7f49",
+      "name": "Route Appointment Actions"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "dental_patients",
+        "limit": 3,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "condition": "eq",
+              "keyValue": "={{ $json.email }}"
+            },
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.phone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -864
+      ],
+      "id": "c83ce219-e61c-4490-a495-b8821448ea85",
+      "name": "Find Existing Patient",
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "27352668-ce62-4c54-a5d5-45b9e3465309",
+              "leftValue": "={{ $json.patient_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -256,
+        -864
+      ],
+      "id": "1ec0da68-1508-41a8-b234-8a6fec7209cf",
+      "name": "Patient Already Exists?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86ee9e19-af99-43ce-992a-1e22803204f4",
+              "name": "success",
+              "value": "true",
+              "type": "string"
+            },
+            {
+              "id": "96b0fc62-6b46-4bce-ba4c-e5bc495b5c53",
+              "name": "patient_id",
+              "value": "={{ $json.patient_id }}",
+              "type": "string"
+            },
+            {
+              "id": "45db47e3-604c-47a7-90e3-47f2274a0297",
+              "name": "message",
+              "value": "Patient already registered",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -32,
+        -1104
+      ],
+      "id": "7a9ab333-2b88-4940-a5fa-02ab9ec32e7c",
+      "name": "Return Existing Patient ID"
+    },
+    {
+      "parameters": {
+        "tableId": "dental_patients",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "full_name",
+              "fieldValue": "={{ $json.full_name }}"
+            },
+            {
+              "fieldId": "phone",
+              "fieldValue": "={{ $json.phone }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $json.body.email }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -672
+      ],
+      "id": "bfdc9357-6647-48a1-b1da-70917ba606b7",
+      "name": "Create Details",
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Check Availability": [
+      {
+        "json": {
+          "headers": {
+            "host": "YOUR_NGROK_DOMAIN",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+            "content-length": "104",
+            "accept": "application/json, text/plain, */*",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+            "content-type": "application/json",
+            "origin": "https://hoppscotch.io",
+            "priority": "u=1, i",
+            "referer": "https://hoppscotch.io/",
+            "sec-ch-ua": "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "YOUR_IP_ADDRESS",
+            "x-forwarded-host": "YOUR_NGROK_DOMAIN",
+            "x-forwarded-proto": "https"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "action": "register_patient",
+            "full_name": "John Doe",
+            "phone": "+2348012345678",
+            "email": "john@example.com"
+          },
+          "webhookUrl": "https://YOUR_NGROK_DOMAIN/webhook-test/brightsmile/register-patient",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If details are complete or not",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If details are complete or not": {
+      "main": [
+        [
+          {
+            "node": "Find Existing Patient",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Eleven Labs": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare Availability Details": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "Check Slot Availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Slot Available",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slot Unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Slot Availability": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Booking Details": {
+      "main": [
+        [
+          {
+            "node": "Verify Patient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Patient": {
+      "main": [
+        [
+          {
+            "node": "Check booking slot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check booking slot": {
+      "main": [
+        [
+          {
+            "node": "Validate Booking Availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Booking Availability": {
+      "main": [
+        [
+          {
+            "node": "Is booking slot available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is booking slot available?": {
+      "main": [
+        [
+          {
+            "node": "Create Dental Appointment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save appointment record": {
+      "main": [
+        [
+          {
+            "node": "Send Booking Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Booking Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Respond – Booking Confirmed.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Dental Appointment": {
+      "main": [
+        [
+          {
+            "node": "Save appointment record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Appointment Search": {
+      "main": [
+        [
+          {
+            "node": "Find Patient Appointments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Patient Appointments": {
+      "main": [
+        [
+          {
+            "node": "Respond – Appointment Found.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reschedule Details": {
+      "main": [
+        [
+          {
+            "node": "Find Appointment to Reschedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Appointment to Reschedule": {
+      "main": [
+        [
+          {
+            "node": "Appointment Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appointment Found?": {
+      "main": [
+        [
+          {
+            "node": "Check New Appointment Slot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Appointment Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check New Appointment Slot": {
+      "main": [
+        [
+          {
+            "node": "Validate New Appointment Slot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate New Appointment Slot": {
+      "main": [
+        [
+          {
+            "node": "Is New Slot Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is New Slot Available?": {
+      "main": [
+        [
+          {
+            "node": "Update Dental Appointment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond – New Slot Unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Dental Appointment": {
+      "main": [
+        [
+          {
+            "node": "Update Appointment Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Appointment Record": {
+      "main": [
+        [
+          {
+            "node": "Send Reschedule Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reschedule Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Respond – Reschedule Confirmed.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cancellation Details": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cancellation Details1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cancellation Details1": {
+      "main": [
+        [
+          {
+            "node": "Find Appointment to Cancel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Appointment to Cancel": {
+      "main": [
+        [
+          {
+            "node": "Delete Dental Appointment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond – Appointment Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Dental Appointment": {
+      "main": [
+        [
+          {
+            "node": "Mark Appointment as Cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Appointment as Cancelled": {
+      "main": [
+        [
+          {
+            "node": "Get Patient Email.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Patient Email.": {
+      "main": [
+        [
+          {
+            "node": "Send Reschedule Confirmation1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reschedule Confirmation1": {
+      "main": [
+        [
+          {
+            "node": "Cancellation Confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Availability": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appointment Actions Webhook": {
+      "main": [
+        [
+          {
+            "node": "Route Appointment Actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Appointment Actions": {
+      "main": [
+        [
+          {
+            "node": "Prepare Availability Details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Booking Details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Appointment Search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Reschedule Details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Cancellation Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Existing Patient": {
+      "main": [
+        [
+          {
+            "node": "Patient Already Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Patient Already Exists?": {
+      "main": [
+        [
+          {
+            "node": "Return Existing Patient ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return Existing Patient ID": {
+      "main": [
+        [
+          {
+            "node": "Respond to Eleven Labs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Details": {
+      "main": [
+        [
+          {
+            "node": "Respond to Eleven Labs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Lagos",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "9f927a93-6757-4cca-99d7-8b3f3b51b214",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}
